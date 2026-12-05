@@ -116,16 +116,17 @@ instances for |State|, |StateT|, |ReaderT|, |Identity|, |Either| and |Writer|:
 provide all of them, so writing them here is a duplicate instance error. What
 remains genuinely missing is pointwise arithmetic in any applicative.
 
-> -- |Either| still has no |Alternative| instance in modern base, and the
-> -- elaborator is written in |Alternative| on top of |Either| ("try this, else
-> -- that" in the type checker). In 2010 |mtl|'s |instance Error x =>
-> -- Alternative (Either x)| supplied it; here the error type is a monoid, so
-> -- alternatives accumulate their errors rather than keeping the first.
+> -- |Either| still has no |Alternative| instance in modern base. The 2010 one
+> -- (this very file, then under |Error x|) throws the failing branch away and
+> -- keeps whatever the next branch makes of the situation -- including its own
+> -- failure, which is how the elaborator's "try this, else that" reports the
+> -- *last* thing tried. Keep that, laziness and all: only the error type's
+> -- |Monoid| is needed now that |Error| is gone, and |empty| has no message to
+> -- conjure up, so it leaves |mempty|.
 > instance Monoid x => Alternative (Either x) where
 >   empty = Left mempty
->   Left a <|> Left b = Left (a `mappend` b)
->   Left _ <|> r = r
->   r <|> _ = r
+>   Left _ <|> p = p
+>   p <|> _ = p
 
 > -- mtl hands |StateT|'s |Alternative| instance to the base monad's |MonadPlus|,
 > -- and the proof state is a |StateT| over |Either|.

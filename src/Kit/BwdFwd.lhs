@@ -43,6 +43,9 @@ Backward and forward lists, applicative with zipping.
 > B0 <>> ys = ys
 > (xs :< x) <>> ys = xs <>> (x :> ys)
 
+> -- |pure| here is the coinductive backward stream: productive, but infinite,
+> -- so it only survives consumers that stop (|(:<)| and |<*>| do). Anything
+> -- that folds the whole thing diverges -- as it did in 2010.
 > instance Applicative Bwd where
 >   pure x                     = pure x       :< x
 >   (fs :< f)  <*>  (ss :< s)  = (fs <*> ss)  :< f s
