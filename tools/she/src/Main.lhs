@@ -2,6 +2,7 @@
 
 > import System.Environment
 > import System.FilePath
+> import System.IO (hPutStrLn, stderr)
 > import Data.Char
 > import Data.Traversable
 > import Data.Foldable
@@ -47,19 +48,22 @@
 > hsAndHers :: String -> FilePath -> String -> IO (String, String)
 > hsAndHers f mo s = do
 >   let ihs = ready f s
->   pcs <- storySoFar ihs
+>   pcs <- storySoFar (takeDirectory f) ihs
 >   let (hers, hs) = sheGoes mo pcs ihs
 >   return (tokssOut hs, tokssOut hers)
 
+> -- GHC calls the preprocessor as (source, unlit-input, output, ...): read the
+> -- second argument, fill in every output we are handed. (Older GHCs passed the
+> -- same three names, so this is the arrangement she was written for.)
 > main :: IO ()
 > main = do
->   x : y : z : _ <- getArgs
->   let x' = replaceExtension x ".hers"
->   putStrLn x
->   putStrLn y
->   putStrLn z
->   f <- readFile y
->   (f', h) <- hsAndHers x (takeBaseName x) f
->   writeFile x' h
->   writeFile z f'
+>   args <- getArgs
+>   case args of
+>     (x : y : outs) | not (null outs) -> do
+>       let x' = replaceExtension x ".hers"
+>       f <- readFile y
+>       (f', h) <- hsAndHers x (takeBaseName x) f
+>       writeFile x' h
+>       mapM_ (\ o -> writeFile o f') outs
+>     _ -> hPutStrLn stderr "usage: she SOURCE INPUT [OUTPUT ...]"
 

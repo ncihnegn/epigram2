@@ -5,12 +5,17 @@
 ################
 #### GHC
 
+# she (Conor's preprocessor, vendored in tools/she) must be on PATH: every
+# source file asks for it with "-F -pgmF she". Under cabal that is automatic
+# (build-tool-depends); with this Makefile, build it once and put it on PATH:
+#   cabal build she   # then add .../dist-newstyle/.../she to PATH
+# haskell98 is gone: it pinned time < 1.5 and the current package index cannot
+# satisfy it. Its two survivors (System, System.IO) live in base.
 HC              = ghc
 HC_PACKAGE      = -hide-all-packages \
 	          -package mtl \
 		  -package pretty \
 		  -package base \
-		  -package haskell98 \
 	          -package filepath \
 		  $(HC_CABAL_PACKAGE)
 HC_OPTS_DEV     = $(HC_PACKAGE)

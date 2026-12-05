@@ -1,12 +1,140 @@
-Name:           Epigram
-Version:        0.1
-Cabal-Version:  >= 1.2
-license:        MIT
-Author:         The Epigram Posse
-Synopsis:       A dependently-typed programming language
-Build-Type:     Custom
+cabal-version:      3.0
+Name:               Epigram
+Version:            0.1
+license:            MIT
+license-file:       LICENSE
+Author:             The Epigram Posse
+Maintainer:         epigram2-revival
+Synopsis:           A dependently-typed programming language
+Category:           Language
+Build-Type:         Simple
 
-Executable Pig
-  Build-Depends:  base, mtl, haskell98, pretty, filepath
-  Main-Is:        Main.lhs
-  Hs-Source-Dirs: src
+-- LC_ALL/C locale: the 2010 sources are ISO-8859-1 in places, and GHC's default
+-- UTF-8 reading of dense Greek-heavy modules is not worth a fight for M1.
+extra-source-files: test/*.pig
+                    test/results/*.log
+
+--------------------------------------------------------------------------------
+-- she: the preprocessor the sources are written in (tools/she/README.md).
+-- Pig declares it in build-tool-depends, so cabal puts it on PATH while
+-- compiling Pig and the "-F -pgmF she" pragmas in the sources resolve.
+--------------------------------------------------------------------------------
+executable she
+  main-is:            Main.lhs
+  hs-source-dirs:     tools/she/src
+  other-modules:      Aspect
+                      DeBruijn
+                      HaLay
+                      IdiomBrackets
+                      Imports
+                      Parsley
+                      Patsy
+                      ShesHers
+                      Superclass
+                      TypesToKinds
+  build-depends:      base >= 4.14,
+                      filepath,
+                      mtl >= 2.2
+  default-language:   Haskell2010
+  ghc-options:        -Wno-noncanonical-monad-instances
+
+--------------------------------------------------------------------------------
+-- Pig: the core type theory, the elaborator and the Cochon front end.
+--------------------------------------------------------------------------------
+executable Pig
+  main-is:            Main.lhs
+  hs-source-dirs:     src
+  build-tool-depends: Epigram:she
+  build-depends:      base >= 4.14,
+                      filepath,
+                      mtl >= 2.2,
+                      pretty
+  default-language:   Haskell2010
+
+  other-modules:      Cochon.Cochon
+                      Cochon.CommandLexer
+                      Cochon.DevLoad
+                      Cochon.Error
+                      Compiler.Compiler
+                      Compiler.OpDef
+                      DisplayLang.DisplayTm
+                      DisplayLang.Introduction
+                      DisplayLang.Lexer
+                      DisplayLang.Name
+                      DisplayLang.PrettyPrint
+                      DisplayLang.Scheme
+                      DisplayLang.TmParse
+                      Distillation.Distiller
+                      Distillation.Moonshine
+                      Distillation.Scheme
+                      Elaboration.ElabMonad
+                      Elaboration.ElabProb
+                      Elaboration.Elaborator
+                      Elaboration.MakeElab
+                      Elaboration.RunElab
+                      Elaboration.Scheduler
+                      Elaboration.Wire
+                      Evidences.BetaQuotation
+                      Evidences.DefinitionalEquality
+                      Evidences.Eval
+                      Evidences.Mangler
+                      Evidences.OperatorDSL
+                      Evidences.Operators
+                      Evidences.PropositionalEquality
+                      Evidences.Tm
+                      Evidences.TypeChecker
+                      Evidences.Utilities
+                      Features.Anchor
+                      Features.Desc
+                      Features.Enum
+                      Features.Equality
+                      Features.Features
+                      Features.FreeMonad
+                      Features.IDesc
+                      Features.Labelled
+                      Features.Nu
+                      Features.Problem
+                      Features.Prop
+                      Features.Quotient
+                      Features.Record
+                      Features.Sigma
+                      Features.Skeleton
+                      Features.UId
+                      Kit.BwdFwd
+                      Kit.MissingLibrary
+                      Kit.Parsley
+                      Kit.Trace
+                      NameSupply.NameSupplier
+                      NameSupply.NameSupply
+                      ProofState.Edition.Entries
+                      ProofState.Edition.FakeRef
+                      ProofState.Edition.GetSet
+                      ProofState.Edition.Navigation
+                      ProofState.Edition.News
+                      ProofState.Edition.ProofContext
+                      ProofState.Edition.ProofState
+                      ProofState.Edition.Scope
+                      ProofState.Interface.Anchor
+                      ProofState.Interface.Definition
+                      ProofState.Interface.Lifting
+                      ProofState.Interface.Module
+                      ProofState.Interface.Name
+                      ProofState.Interface.NameResolution
+                      ProofState.Interface.Parameter
+                      ProofState.Interface.ProofKit
+                      ProofState.Interface.Search
+                      ProofState.Interface.Solving
+                      ProofState.Structure.Developments
+                      ProofState.Structure.Entries
+                      Tactics.Data
+                      Tactics.Elimination
+                      Tactics.Gadgets
+                      Tactics.IData
+                      Tactics.Information
+                      Tactics.Matching
+                      Tactics.ProblemSimplify
+                      Tactics.PropositionSimplify
+                      Tactics.Record
+                      Tactics.Relabel
+                      Tactics.ShowHaskell
+                      Tactics.Unification
