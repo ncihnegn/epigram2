@@ -18,7 +18,7 @@ HC_PACKAGE      = -hide-all-packages \
 		  -package base \
 	          -package filepath \
 		  $(HC_CABAL_PACKAGE)
-HC_OPTS_DEV     = $(HC_PACKAGE)
+HC_OPTS_DEV     = $(HC_PACKAGE) -XNondecreasingIndentation
 HC_OPTS_TEST    = $(HC_PACKAGE) -fhpc
 HC_OPTS_RELEASE = $(HC_PACKAGE) -O2
 HC_OPTS_WARNING = $(HC_PACKAGE) -fwarn-unused-imports
