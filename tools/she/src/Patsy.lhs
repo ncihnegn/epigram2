@@ -20,10 +20,16 @@
 >   Just p -> (([p], [cs,[NL ("Dunno.lhs", 0)]]), jigger p)
 >   _      -> (([], []), cs)
 
+> -- A pattern synonym is recorded as one line: the .hers file is a place for
+> -- declarations to be picked up again, and a declaration whose right-hand side
+> -- was captured with a layout break in it does not survive being re-indented.
 > jigger :: Patsy -> [Tok]
 > jigger (s, (as, cs)) =
 >   Lid ("-- patsy" ++ s) : (as >>= \a -> [Spc " ", Lid a]) ++
->   [Spc " ", Sym "=", Spc " "] ++ cs
+>   [Spc " ", Sym "=", Spc " "] ++ filter (not . isNLTok) cs
+>   where
+>     isNLTok (NL _) = True
+>     isNLTok _ = False
 
 > subst :: [(String, Tok)] -> Tok -> Tok
 > subst xcs (Lid x) = case lookup x xcs of
