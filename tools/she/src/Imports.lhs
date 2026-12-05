@@ -2,6 +2,7 @@
 
 > import Control.Applicative
 > import Control.Exception (IOException, catch)
+> import System.Directory (doesFileExist)
 > import System.IO.Error
 > import System.FilePath
 > import Data.Foldable hiding (elem)
@@ -22,9 +23,23 @@
 > grokImports :: [Tok] -> [[FilePath]]
 > grokImports cs = foldMap pure $ parse pImport cs
 
+> -- An import "Kit.BwdFwd" names Kit/BwdFwd.hers next to its source. Which
+> -- directory that is relative to depends on who is driving: the Makefile runs
+> -- from src/, cabal from the package root with sources under src/. Try the
+> -- source file's own directory and its ancestors, then the working directory.
 > getHers :: FilePath -> [String] -> IO [[Tok]]
-> getHers root p = ready f <$> tryReadFile f
->   where f = root </> joinPath p <.> "hers"
+> getHers root p = do
+>   f <- firstExisting
+>          [ root </> path, root </> ".." </> path, root </> "../.." </> path
+>          , path ] path
+>   ready f <$> tryReadFile f
+>   where path = joinPath p <.> "hers"
+
+> firstExisting :: [FilePath] -> FilePath -> IO FilePath
+> firstExisting [] fallback = return fallback
+> firstExisting (f : fs) fallback = do
+>   there <- doesFileExist f
+>   if there then return f else firstExisting fs fallback
 
 > storySoFar :: FilePath -> [[Tok]] -> IO [[Tok]]
 > storySoFar root hs = (shesHers ++) <$>

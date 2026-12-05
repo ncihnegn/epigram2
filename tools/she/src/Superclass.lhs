@@ -3,6 +3,7 @@
 > import Data.List
 > import Control.Applicative
 > import Data.Foldable hiding (elem, any)
+> import Data.Maybe (catMaybes)
 
 > import Parsley
 > import HaLay
@@ -254,15 +255,46 @@ from superclass status.
 >               foldMap (\ t -> [Spc " ", t]) as ++ [Spc " "]
 >       _ -> h
 
-> makeInstances :: [Tok] -> [(String, ClassInfo)] -> [[Tok]] -> [[Tok]]
-> makeInstances nl cs [] = []
-> makeInstances nl cs (ts : tss) = case instancy ts of
->   [] -> ts : makeInstances nl cs tss
->   is -> redent nl (is >>= splinstance cs >>= blatInstance)
->          ++ makeInstances nl cs tss
+> makeInstances :: [Tok] -> [(String, ClassInfo)] -> [String] -> [[Tok]] -> [[Tok]]
+> makeInstances nl cs seen [] = []
+> makeInstances nl cs seen (ts : tss) = case instancy ts of
+>   [] -> ts : makeInstances nl cs seen tss
+>   is -> let (out, seen') = expand seen is
+>         in redent nl (out >>= blatInstance) ++
+>            makeInstances nl cs seen' tss
+>   where
+>     expand ss [] = ([], ss)
+>     expand ss (i : rest) = case splinstance cs i of
+>       [] -> expand ss rest
+>       (j : js) -> let js' = newOnes ss js
+>                       (rest', ss') = expand (ss ++ map ikey js') rest
+>                   in (j : js' ++ rest', ss')
+
+> -- The head of an instance, with the whitespace squeezed out of the arguments,
+> -- so that "instance Functor (Parsley t)" and "instance Functor  (Parsley t)"
+> -- count as the same instance.
+> ikey :: Instance -> String
+> ikey i = instanceClass i ++ " " ++
+>          filter (/= ' ') (concatMap tokOut (munge varOut (instanceArgs i)))
+>   where
+>     -- Type variables are interchangeable: "Functor (Ko a)" and a generated
+>     -- "Functor (Ko c)" are the same instance.
+>     varOut (Lid _ : ts) = Just (Lid "_" : ts)
+>     varOut _ = Nothing
+
+> -- Generate only the superclass instances the module does not already declare.
+> -- Modern base/mtl have the class hierarchy built in, so the 2010 sources spell
+> -- many of these instances out themselves and a generated copy would be a
+> -- duplicate instance error.
+> newOnes :: [String] -> [Instance] -> [Instance]
+> newOnes seen = catMaybes . snd . mapAccumL step seen where
+>   step ss i | elem k ss = (ss, Nothing)
+>             | otherwise = (k : ss, Just i)
+>     where k = ikey i
 
 > superclass :: [Tok] -> [[Tok]] -> [[Tok]] -> ([[Tok]], [[Tok]])
-> superclass nl hers hs0 = (makeInstances nl (cs ++ cs') hs1, nh) where
+> superclass nl hers hs0 = (makeInstances nl (cs ++ cs') present hs1, nh) where
 >   ((cs', nh), hs1) = foldMap classy hs0
 >   ((cs, _), _) = foldMap classy hers
+>   present = map ikey (hs0 >>= instancy)
 

@@ -33,6 +33,7 @@ executable she
                       Superclass
                       TypesToKinds
   build-depends:      base >= 4.14,
+                      directory,
                       filepath,
                       mtl >= 2.2
   default-language:   Haskell2010
