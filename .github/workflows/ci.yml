@@ -1,13 +1,19 @@
-# CI v0 for epigram2-revival/epigram2 — M1 gate protocol
+# CI for epigram2-revival/epigram2 — M1 gate protocol
 # Receipts doctrine: run URL + SHA, dated, posted to the working-group thread.
 # Two-controls structure (rosetta, adopted 2026-08-29):
 #   a green must be ALIVE (the red arm has fired at least once) AND
 #   FAITHFUL (the golden harness passes) — never merged.
 #
-# Status: the port is NOT green yet (elaborator-syntax policy, ~767 sites).
-# The build matrix is EXPECTED RED until the port lands; that is fine and
-# is itself evidence the pipeline can fail. The first full green (build +
-# harness on the matrix) is the M1 first-green receipt.
+# Status: the tree builds on GHC 9.10.3 (93 modules, Pig links), and the golden
+# harness runs. It is NOT green: the harness reports mismatches, tests without
+# expected output, and at least one case that does not terminate (see
+# CI_GATE_SPEC.md, "Where the gate stands"). The first full green — build plus
+# harness on the matrix — is the M1 first-green receipt.
+#
+# The ghc matrix is deliberately narrow: 9.10.3 is the version the port is
+# actually checked against. Widening it is a separate step, one version at a
+# time, each with its own run on record — a matrix full of red cells says
+# nothing about the port.
 name: ci
 
 on:
@@ -44,8 +50,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        ghc: ["9.2.8", "9.4.8", "9.6.6"]
-        cabal: ["3.10.3.0"]
+        ghc: ["9.10.3"]
+        cabal: ["3.12.1.0"]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -53,11 +59,22 @@ jobs:
         with:
           ghc-version: ${{ matrix.ghc }}
           cabal-version: ${{ matrix.cabal }}
-      - name: Build Pig
-        # EXPECTED RED until the port lands (elaborator-syntax policy).
-        run: cabal build all
+      - name: Cache the cabal store
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cabal/store
+            dist-newstyle
+          key: ${{ runner.os }}-ghc-${{ matrix.ghc }}-${{ hashFiles('epigram.cabal') }}
+          restore-keys: ${{ runner.os }}-ghc-${{ matrix.ghc }}-
+      - name: Build Pig (and the she preprocessor)
+        # tools/build.sh loops until the .hers side files settle: a module's
+        # .hers inherits its imports' aspect blocks, so a clean tree needs more
+        # than one pass to reach a fixed point.
+        run: tools/build.sh
       - name: Golden harness (test/test.sh)
+        # PIG_TIMEOUT turns a case that does not terminate into a reported
+        # failure instead of a job that runs until the runner's limit.
         run: |
           cd test
-          ../src/Pig --version >/dev/null 2>&1 || true
-          ./test.sh -q
+          PIG_TIMEOUT=600 ./test.sh -q
