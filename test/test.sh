@@ -99,6 +99,22 @@ PIG_OPTS=""
 ## set, the case is killed and reported as a mismatch, the run carries on.
 PIG_TIMEOUT=${PIG_TIMEOUT:-}
 
+## Comparison mode. By default expected output is compared byte for byte. With
+## NORMALIZE_WS=1 runs of whitespace are collapsed first: where a line breaks is
+## the |pretty| library's business, and its layout rules changed between 2010 and
+## the version the port builds against, while the tokens it prints did not. A
+## case that passes this way still has exactly the expected tokens in the
+## expected order -- say so in a receipt rather than letting it read as a green.
+NORMALIZE_WS=${NORMALIZE_WS:-}
+normalize() {
+    if [ "$NORMALIZE_WS" = "1" ]
+    then
+	tr -s '[:space:]' ' ' < "$1"
+    else
+	cat "$1"
+    fi
+}
+
 
 ## Run the test cases
 for script in $scripts
@@ -137,7 +153,7 @@ do
 	status=1
 	n_undefined=$((n_undefined+1))
     else
-	if ! diff -u "results/$script.log" ".tests/$script.log" > ".tests/$script.diff"
+	if ! diff -u <(normalize "results/$script.log") <(normalize ".tests/$script.log") > ".tests/$script.diff"
 	then
 	    echo -e "$failed $script does not match the expected output"
 	    status=1

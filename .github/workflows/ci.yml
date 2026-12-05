@@ -74,7 +74,11 @@ jobs:
         run: tools/build.sh
       - name: Golden harness (test/test.sh)
         # PIG_TIMEOUT turns a case that does not terminate into a reported
-        # failure instead of a job that runs until the runner's limit.
+        # failure instead of a job that runs until the runner's limit. The
+        # comparison is the strict one, byte for byte: that is the gate. The
+        # whitespace-insensitive run (NORMALIZE_WS=1) is a diagnostic for the
+        # cases that differ only in `pretty`'s line breaking, and any green it
+        # produces has to say so in its receipt.
         run: |
           cd test
           PIG_TIMEOUT=600 ./test.sh -q
