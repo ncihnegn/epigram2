@@ -37,22 +37,57 @@ accessible to a new generation of dependently typed programmers.
 - Conor McBride is still active at Strathclyde — the project is dormant, not
   orphaned.
 
-## Porting & CI state (2026-08-30)
+## Porting & CI state (2026-12-05)
 
-- Preprocessing pipeline **green** (the `she` shim, GHC 9.10.3; 100/100 module
-  sweep — a pipeline receipt, not a semantics claim).
-- Golden-harness hardening landed (commit `61dfa04`): `[UNDEFINED]` now fails
-  the suite, case counters exposed, exit code honors the verdict.
+**The build is green on GHC 9.10.3 and the golden harness runs. The gate is not
+closed: the FAITHFUL control is red.**
+
+- `tools/build.sh` builds the `she` preprocessor and `Pig` out of one cabal
+  package (93 modules) and leaves the binary at `src/Pig`, where `test/test.sh`
+  expects it. It loops until the `.hers` side files settle — a module's `.hers`
+  inherits the aspect blocks of its imports, so a clean tree needs more than one
+  pass to reach a fixed point.
+- `she` is the vendored Hackage `she-0.6` (public domain, `tools/she/`), ported
+  to GHC 9.10 and patched where the revival needs it: aspect blocks propagate
+  through imports, a module's own aspect blocks apply to its own patterns, no
+  duplicate superclass instances, pattern synonyms stay on one line in the
+  `.hers`, and the `.hers` is found next to the source.
+- Sources are on `base` 4.20 / `mtl` 2: `haskell98` is gone, so are the `Error`
+  class, datatype contexts and `fail` in `Monad`; `Semigroup`/`Monoid` are split,
+  `-XNondecreasingIndentation` is on for the 2010 layout.
+- Harness, as of this writing (94 cases): **67 match the 2010 output byte for
+  byte**, 8 differ *only* in where lines break (the `pretty` library's layout
+  rules changed; the tokens did not — `NORMALIZE_WS=1` collapses whitespace to
+  check that), 2 do not terminate (`List.pig`, `PropSimp.pig`), 2 have no
+  expected output (`BugSubstEq.pig`, `Levitation.pig`), 15 are disabled.
+- `PIG_TIMEOUT=seconds` bounds each case, so a case that loops is reported as a
+  failure instead of wedging the suite.
+
+### The bug that keeps the gate red
+
+Applying a definition whose leading argument is implicit makes elaboration
+force `Applicative Bwd`'s `pure`, which is the coinductive backward stream
+(`pure x = pure x :< x`) — productive, but infinite, so anything that walks it
+diverges. Minimal reproducer (hangs at `Let there be id2.`):
+
+```
+data Box (A : Set) := ('box : A -> Box A) ;
+let mkB {A : Set}(a : A) : Box A ;  define mkB _ a := 'box a ;  root ;
+let id2 {A : Set}(a : A) : Box A ;  define id2 _ a := mkB a ;   root ;
+```
+
+(Confirmed by making `pure` throw: the exception comes from `Kit/BwdFwd.lhs`
+during the elaboration of `id2`. The definition is the 2010 one.) The next step
+is to find which consumer demands the whole stream; `List.pig` and
+`PropSimp.pig` are the same bug at the corpus level.
+
 - **CI gate protocol**: `CI_GATE_SPEC.md` — a green must be ALIVE (a
   deliberately-red arm has fired) AND FAITHFUL (the golden harness passes);
-  receipts on every claim (run URL + SHA + date). CI workflows are written and
-  pending a workflow-scoped token.
-- **Open item**: elaborator-syntax policy decision (~767 sites: idiom brackets +
-  aspect imports) — the critical path between here and a green build.
-- Known dead end: `epigram.cabal` lists `haskell98`, and `haskell98-2.0.0.3`
-  pins `time >=1.4 && <1.5`, which the current package index cannot satisfy —
-  the port removes the dependency (Setup.hs + custom-setup), it does not
-  negotiate with it.
+  receipts on every claim (run URL + SHA + date). The workflows are written; the
+  first run needs a workflow-scoped token.
+- Known dead end, resolved by removal: `epigram.cabal` used to list `haskell98`,
+  which pins `time <1.5` and which the current package index cannot satisfy. The
+  port drops the dependency (and `Setup.hs`); it does not negotiate with it.
 
 ## Milestones
 

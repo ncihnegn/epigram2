@@ -18,6 +18,27 @@ A green is **ALIVE and FAITHFUL**:
 - alive-but-unfaithful = the shim masks semantics (noise)
 - faithful-but-dead = the tests are unstaged (decoration)
 
+## Where the gate stands (2026-12-05)
+
+- **Build: green.** `tools/build.sh` on GHC 9.10.3 builds `she` and `Pig`
+  (93 modules) and leaves the binary at `src/Pig`. CI runs that script.
+- **ALIVE: instrument present.** `red-arm-proof` is a planted refusal; it needs
+  one run URL on record before any first-green claim.
+- **FAITHFUL: red.** 94 harness cases: 67 byte-identical, 8 identical up to
+  whitespace (line breaking from the newer `pretty`), 2 non-terminating
+  (`List.pig`, `PropSimp.pig`), 2 without expected output (`BugSubstEq.pig`,
+  `Levitation.pig`), 15 disabled. `status=1`.
+- **One bug behind the red cells**: the elaborator forces `Applicative Bwd`'s
+  `pure` when a definition with a leading implicit argument is applied; that
+  `pure` is the coinductive backward stream and diverges when walked. Reproducer
+  and discussion in `README.md`. Fixing it is the path to the first green —
+  the whitespace cases are a `pretty` layout difference, not a semantics one.
+- **Two knobs added to the harness for this, both off by default**: `PIG_TIMEOUT`
+  (a case that does not terminate becomes a reported failure) and `NORMALIZE_WS`
+  (collapse runs of whitespace before comparing, for the layout-only cases). A
+  green obtained with `NORMALIZE_WS=1` must be recorded as such: it claims the
+  tokens, not the line breaks.
+
 ## Harness hardening (done 2026-08-29, patch in `build/fork-patches/test.sh.fix.patch`)
 
 1. `[UNDEFINED]` now sets `status=1` — a test without expected output is a
