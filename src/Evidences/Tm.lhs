@@ -12,6 +12,7 @@
 > import Prelude hiding (foldl)
 
 > import Control.Applicative
+> import Control.Monad
 > import Control.Monad.Except
 > import qualified Data.Monoid as M
 > import Data.Foldable
@@ -613,6 +614,12 @@ Errors a reported in a stack, as failure is likely to be followed by
 further failures. The top of the stack is the head of the list.
 
 > type StackError t = [ErrorItem t]
+
+> -- A failing pattern in a |do| block inside |Either (StackError t)| used to go
+> -- through mtl 1's |instance Error x => Monad (Either x)|; |MonadFail| is where
+> -- GHC asks for it now.
+> instance MonadFail (Either (StackError t)) where
+>   fail s = Left [err s]
 
 
 

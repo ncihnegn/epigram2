@@ -127,6 +127,12 @@ remains genuinely missing is pointwise arithmetic in any applicative.
 >   Left _ <|> r = r
 >   r <|> _ = r
 
+> -- mtl hands |StateT|'s |Alternative| instance to the base monad's |MonadPlus|,
+> -- and the proof state is a |StateT| over |Either|.
+> instance Monoid x => MonadPlus (Either x) where
+>   mzero = empty
+>   mplus = (<|>)
+
 > instance (Applicative f, Num x, Show (f x), Eq (f x)) => Num (f x) where
 >   x + y          = (|x + y|)
 >   x * y          = (|x * y|)
