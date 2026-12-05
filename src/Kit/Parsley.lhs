@@ -15,7 +15,7 @@ represent extents numerically.
 
 > import Control.Applicative
 > import Control.Monad
-> import Control.Monad.Error
+> import Control.Monad.Except
 
 
 %endif
@@ -68,7 +68,10 @@ It's a |Monad| and all that.
 >     (sts, s', ts)  <- s ts
 >     (tts, t', ts)  <- runParsley (f s') ts
 >     return (sts ++ tts, t', ts)
->   fail s = Parsley $ \ _ -> fail s
+>
+> -- |fail| became |MonadFail| in GHC 8.8; the |Monad| instance no longer has it.
+> instance MonadFail (Parsley t) where
+>   fail s = Parsley $ \ _ -> Left (PFailure ([], Fail s))
 >
 > instance Functor (Parsley t) where
 >   fmap = ap . return
@@ -78,18 +81,13 @@ It's a |Monad| and all that.
 >   (<*>)  = ap
 >
 > instance Alternative (Parsley t) where
->   empty = Parsley $ \ _ -> Left noMsg
+>   empty = Parsley $ \ _ -> Left (PFailure ([], Abort))
 >   p <|> q = Parsley $ \ ts -> 
 >             either (\_ -> runParsley q ts) Right (runParsley p ts)
 >
 > instance MonadPlus (Parsley t) where
 >   mzero  = empty
 >   mplus  = (<|>)
-
-
-> instance Error (PFailure t) where
->   noMsg = PFailure ([], Abort)
->   strMsg s = PFailure ([], Fail s)
 
 \subsection{Low-level combinators}
 

@@ -10,7 +10,7 @@
 
 > import Control.Applicative
 > import Control.Monad
-> import Control.Monad.Error
+> import Control.Monad.Except
 > import Control.Monad.Identity
 > import Control.Monad.State
 > import Control.Monad.Reader
@@ -18,6 +18,7 @@
 
 > import Data.Foldable
 > import Data.Traversable
+> import Data.Monoid (Any(..), Sum(..), Endo(..))
 
 %endif
 
@@ -76,9 +77,12 @@
 
 > newtype AppLift a x = AppLift (a x)
 
+> instance (Applicative a, Semigroup x) => Semigroup (AppLift a x) where
+>   AppLift ax <> AppLift ay = AppLift ((<>) <$> ax <*> ay)
+
 > instance (Applicative a, Monoid x) => Monoid (AppLift a x) where
 >   mempty = AppLift (pure mempty)
->   mappend (AppLift ax) (AppLift ay) = AppLift (mappend <$> ax <*> ay)
+>   mappend = (<>)
 
 > instance Newtype (AppLift a x) where
 >   type Unwrap (AppLift a x) = a x
@@ -106,56 +110,22 @@
 
 \subsection{Missing Applicatives}
 
-Ah, if only 
+In 2010 this section had to spell out the |Applicative| (and |Alternative|)
+instances for |State|, |StateT|, |ReaderT|, |Identity|, |Either| and |Writer|:
+|Applicative| was not yet a superclass of |Monad|. Modern |base| and |mtl|
+provide all of them, so writing them here is a duplicate instance error. What
+remains genuinely missing is pointwise arithmetic in any applicative.
 
-< instance Monad m => Applicative m 
-
-were possible. Unfortunately it isn't (at least without |UndecidableInstances|)
-so we have to do things the long way...
-
-
-> instance Applicative (State s) where
->   pure = return
->   (<*>) = ap
-
-> instance Applicative Identity where
->   pure = return
->   (<*>) = ap
-
-> instance Monad m => Applicative (ReaderT r m) where
->     pure = return 
->     (<*>) = ap
-
-> instance MonadPlus m => Alternative (ReaderT r m) where
->     empty = mzero
->     (<|>) = mplus
-
-> instance Monad m => Applicative (StateT r m) where
->     pure = return 
->     (<*>) = ap
-
-> instance MonadPlus m => Alternative (StateT r m) where
->     empty = mzero
->     (<|>) = mplus
-
-> instance Error x => Applicative (Either x) where
->   pure = return
->   (<*>) = ap
-
-> instance Error x => Alternative (Either x) where
->     empty = Left $ strMsg "empty alternative"
->     (Left _) <|> p = p
->     p@(Right _) <|> _ = p
-
-
-\subsection{Missing Instances}
-
-> instance Traversable (Either x) where
->     traverse g (Left a) = pure (Left a)
->     traverse g (Right b) = Right <$> g b
-
-> instance Foldable (Either x) where
->     foldMap = foldMapDefault
+> -- |Either| still has no |Alternative| instance in modern base, and the
+> -- elaborator is written in |Alternative| on top of |Either| ("try this, else
+> -- that" in the type checker). In 2010 |mtl|'s |instance Error x =>
+> -- Alternative (Either x)| supplied it; here the error type is a monoid, so
+> -- alternatives accumulate their errors rather than keeping the first.
+> instance Monoid x => Alternative (Either x) where
+>   empty = Left mempty
+>   Left a <|> Left b = Left (a `mappend` b)
+>   Left _ <|> r = r
+>   r <|> _ = r
 
 > instance (Applicative f, Num x, Show (f x), Eq (f x)) => Num (f x) where
 >   x + y          = (|x + y|)
@@ -165,16 +135,6 @@ so we have to do things the long way...
 >   negate x       = (|negate x|)
 >   signum x       = (|signum x|)
 >   fromInteger i  = (|(fromInteger i)|)
-
-> instance Monoid o => Applicative (Writer o) where
->   pure = return
->   (<*>) = ap
-
-Grr.
-
-> instance Monoid (IO ()) where
->   mempty = return ()
->   mappend x y = do x; y
 
 
 \subsection{HalfZip}
@@ -254,6 +214,9 @@ Grr.
 
 > reduce :: (Traversable f, Monoid c) => f c -> c
 > reduce = crush id
+
+> instance Semigroup Int where
+>   (<>) = (+)
 
 > instance Monoid Int where
 >   mempty = 0

@@ -53,19 +53,25 @@ Backward and forward lists, applicative with zipping.
 >   (f :> fs)  <*>  (s :> ss)  = f s  :>  (fs <*> ss)
 >   _          <*>  _          = F0
 
+> instance Semigroup (Bwd x) where
+>   xs <> B0          = xs
+>   xs <> (ys :< y)  = (xs <> ys) :< y
+
 > instance Monoid (Bwd x) where
 >   mempty = B0
->   mappend xs B0          = xs
->   mappend xs (ys :< y)  = mappend xs ys :< y
+>   mappend = (<>)
 
 > instance Alternative Bwd where
 >   empty = mempty
 >   (<|>) = mappend
 
+> instance Semigroup (Fwd x) where
+>   F0         <> ys  = ys
+>   (x :> xs)  <> ys  = x :> (xs <> ys)
+
 > instance Monoid (Fwd x) where
 >   mempty = F0
->   mappend F0         ys  = ys
->   mappend (x :> xs)  ys  = x :> mappend xs ys
+>   mappend = (<>)
 
 > class Applicative f => Naperian f where
 >   type Log f
