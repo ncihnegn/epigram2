@@ -8,6 +8,7 @@
 > module Tactics.Data where
 
 > import Control.Applicative
+> import Control.Monad (unless, when)
 > import Control.Monad.Identity
 
 > import Data.Monoid hiding (All)

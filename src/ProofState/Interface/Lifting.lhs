@@ -7,6 +7,7 @@
 > {-# LANGUAGE FlexibleInstances, TypeOperators, GADTs #-}
 
 > module ProofState.Interface.Lifting where
+> import Control.Monad
 
 > import Data.Foldable
 

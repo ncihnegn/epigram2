@@ -7,6 +7,7 @@
 >              GADTs, RankNTypes #-}
 
 > module ProofState.Interface.Parameter where
+> import Control.Monad
 
 > import Kit.MissingLibrary
 

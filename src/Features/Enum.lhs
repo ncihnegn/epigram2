@@ -6,6 +6,7 @@
 > {-# OPTIONS_GHC -F -pgmF she #-}
 
 > module Features.Enum where
+> import Control.Monad
 
 %endif
 

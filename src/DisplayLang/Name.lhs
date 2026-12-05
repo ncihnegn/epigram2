@@ -5,6 +5,7 @@
 > {-# OPTIONS_GHC -F -pgmF she #-}
 
 > module DisplayLang.Name where
+> import Control.Monad
 
 > import Data.List
 

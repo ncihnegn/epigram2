@@ -10,6 +10,7 @@
 > module Evidences.DefinitionalEquality where
 
 > import Control.Applicative
+> import Control.Monad
 
 > import Kit.BwdFwd
 > import Kit.MissingLibrary

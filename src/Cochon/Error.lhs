@@ -9,6 +9,7 @@
 > module Cochon.Error where
 
 > import Control.Monad.Except
+> import Prelude hiding ((<>))
 > import Text.PrettyPrint.HughesPJ
 
 > import Evidences.Tm hiding (In)

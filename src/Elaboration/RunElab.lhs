@@ -9,6 +9,7 @@
 > module Elaboration.RunElab where
 
 > import Control.Applicative
+> import Control.Monad (guard)
 > import Control.Monad.Except
 > import Control.Monad.State
 > import Data.Traversable

@@ -25,6 +25,7 @@ identifiers unless they're keywords.
 > module DisplayLang.Lexer where
 
 > import Control.Applicative
+> import Control.Monad
 > import Data.List
 > import Data.Char
 

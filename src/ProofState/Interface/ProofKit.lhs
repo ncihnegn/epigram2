@@ -10,6 +10,8 @@
 > module ProofState.Interface.ProofKit where
 
 > import Control.Monad.Except
+> import Control.Monad
+> import Control.Monad.Trans.Class (lift)
 
 > import Kit.BwdFwd
 > import Kit.MissingLibrary

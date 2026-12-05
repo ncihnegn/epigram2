@@ -9,6 +9,7 @@
 > module Elaboration.MakeElab where
 
 > import Control.Applicative
+> import Control.Monad
 > import Control.Monad.Except
 
 > import NameSupply.NameSupplier
@@ -322,9 +323,12 @@ the overall type-term pair from the result.
 >         tm :=>: tv <- eCompute
 >             (PI sv (L $ K sigSetVAL) :>: do
 >                 r <- eLambda x
->                 let rt = NP r
->                 handleSchemeArgs (es :< (rt :=>: rt)) schT
->                     (tm :$ A rt :=>: tv $$ A rt :<: t $$ A rt) []
+>                 -- |NP r| is polymorphic in the label of the term; each
+>                 -- occurrence below needs a different one, so annotate them
+>                 -- rather than share a single binding.
+>                 handleSchemeArgs (es :< ((NP r :: INTM) :=>: (NP r :: VAL))) schT
+>                     (tm :$ A (NP r :: INTM) :=>:
+>                         tv $$ A (NP r :: VAL) :<: t $$ A (NP r :: VAL)) []
 >             )
 >         s' :=>: _ <- eQuote sv
 >         let  atm  = tm ?? PIV x s' sigSetTM :$ A (NV 0)

@@ -94,7 +94,7 @@ or value
 
 \end{itemize}
 
-> data Traversable f => Entry f
+> data Entry f
 >   =  EEntity  { ref       :: REF 
 >               , lastName  :: (String, Int)
 >               , entity    :: Entity f
@@ -146,7 +146,7 @@ An |Entity| is either a |Parameter| or a |Definition|. A |Definition|
 can have children, that is sub-developments, whereas a |Parameter|
 cannot.
 
-> data Traversable f => Entity f
+> data Entity f
 >   =  Parameter   ParamKind
 >   |  Definition  DefKind (Dev f)
 

@@ -9,6 +9,7 @@
 > module Elaboration.Scheduler where
 
 > import Control.Applicative
+> import Control.Monad
 
 > import NameSupply.NameSupply
 

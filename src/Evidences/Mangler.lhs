@@ -9,6 +9,7 @@
 > module Evidences.Mangler where
 
 > import Control.Applicative
+> import Control.Monad
 > import Control.Monad.Identity
 
 > import Kit.BwdFwd

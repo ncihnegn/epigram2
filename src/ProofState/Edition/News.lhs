@@ -9,6 +9,7 @@
 > module ProofState.Edition.News where
 
 > import Control.Monad.Writer
+> import Control.Monad
 > import Data.Traversable
 
 > import Data.Foldable hiding (foldr)

@@ -9,6 +9,7 @@
 > import Prelude hiding (any, foldl, elem)
 
 > import Control.Applicative 
+> import Control.Monad (guard, replicateM_)
 > import Control.Monad.Reader
 
 > import Data.Foldable

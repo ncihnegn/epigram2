@@ -8,6 +8,7 @@
 >     ScopedTypeVariables #-}
 
 > module Evidences.Utilities where
+> import Control.Monad
 
 > import Prelude hiding (elem)
 

@@ -5,6 +5,7 @@
 > {-# OPTIONS_GHC -F -pgmF she #-}
 
 > module Features.Labelled where
+> import Control.Monad
 
 %endif
 

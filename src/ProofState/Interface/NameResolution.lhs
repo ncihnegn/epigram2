@@ -9,6 +9,7 @@
 > module ProofState.Interface.NameResolution where
 
 > import Control.Applicative
+> import Control.Monad
 > import Control.Monad.State
 > import Data.Foldable hiding (elem, find)
 > import Data.List

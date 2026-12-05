@@ -9,6 +9,7 @@
 
 > module DisplayLang.PrettyPrint where
 
+> import Prelude hiding ((<>))
 > import Data.List
 > import Text.PrettyPrint.HughesPJ
 

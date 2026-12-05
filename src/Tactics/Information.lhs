@@ -9,6 +9,7 @@
 
 > import Control.Applicative hiding (empty)
 > import Control.Monad.State
+> import Prelude hiding ((<>))
 > import Text.PrettyPrint.HughesPJ
 
 > import NameSupply.NameSupply

@@ -7,6 +7,7 @@
 >              GADTs, RankNTypes, StandaloneDeriving #-}
 
 > module ProofState.Edition.Entries where
+> import Control.Monad
 
 > import Data.Traversable
 

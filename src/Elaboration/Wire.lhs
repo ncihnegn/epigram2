@@ -10,6 +10,7 @@
 > module Elaboration.Wire where
 
 > import Control.Applicative
+> import Control.Monad
 
 > import Kit.BwdFwd
 

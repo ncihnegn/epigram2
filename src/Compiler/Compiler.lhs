@@ -14,10 +14,13 @@ generate an executable from a collection of supercombinator definitions.
 
 > import System.Environment
 > import System.IO
-> import System
-> import Char
-> import List
+> import System.Exit
+> import System.Process (system)
+> import Control.Exception (IOException, catch)
+> import Data.Char
+> import Data.List
 > import Control.Monad.State
+> import Control.Monad
 > import Data.Traversable
 > import Control.Applicative
 
@@ -294,13 +297,13 @@ code).
 > environment :: String -> IO (Maybe String)
 > environment x = catch (do e <- getEnv x
 >                           return (Just e))
->                       (\_ -> return Nothing)
+>                       (\(_ :: IOException) -> return Nothing)
 
 > readLibFile :: [FilePath] -> FilePath -> IO String
 > readLibFile xs x = tryReads (map (\f -> f ++ "/" ++ x) (".":xs))
 >    where tryReads [] = fail $ "Can't find " ++ x
 >          tryReads (x:xs) = catch (readFile x)
->                                  (\e -> tryReads xs)
+>                                  (\(_ :: IOException) -> tryReads xs)
 
 > mainDef :: CName -> String
 > mainDef m = "main () -> Unit = __dumpData(" ++ m ++ "())"

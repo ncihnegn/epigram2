@@ -11,6 +11,7 @@
 > module DisplayLang.DisplayTm where
 
 > import Control.Applicative
+> import Control.Monad
 > import Data.Foldable hiding (foldl)
 > import Data.Traversable
 

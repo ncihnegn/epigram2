@@ -6,6 +6,7 @@
 > {-# OPTIONS_GHC -F -pgmF she #-}
 
 > module Features.Desc where
+> import Control.Monad
 
 %endif
 

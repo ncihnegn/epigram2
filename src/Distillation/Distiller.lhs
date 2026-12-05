@@ -9,6 +9,7 @@
 > module Distillation.Distiller where
 
 > import Control.Monad.State
+> import Control.Monad
 
 > import Text.PrettyPrint.HughesPJ (Doc)
 

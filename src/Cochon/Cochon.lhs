@@ -9,13 +9,15 @@
 > module Cochon.Cochon where
 
 > import Control.Applicative
+> import Control.Monad
 > import Control.Monad.State
 > import Control.Monad.Except
 > import Data.Foldable
 > import Data.Traversable
 > import Data.List hiding (find)
-> import System
 > import System.Exit
+> import System.Environment
+> import System.Process (system)
 > import System.IO 
 
 > import NameSupply.NameSupply

@@ -108,7 +108,6 @@ to which source code locations. For the moment, |Loc|s are just ignored.
 >     show (EAskNSupply _)    = "EAskNSupply (...)"
 
 > instance Monad Elab where
->     fail s  = ECry [err $ "fail: " ++ s]
 >     return  = EReturn
 >
 >     EReturn x        >>= k = k x
@@ -122,6 +121,10 @@ to which source code locations. For the moment, |Loc|s are just ignored.
 >     EAnchor f        >>= k = EAnchor        ((k =<<) . f)
 >     EResolve rn f    >>= k = EResolve rn    ((k =<<) . f)
 >     EAskNSupply f    >>= k = EAskNSupply    ((k =<<) . f)
+
+> -- |fail| is a |MonadFail| method since GHC 8.8.
+> instance MonadFail Elab where
+>     fail s  = ECry [err $ "fail: " ++ s]
 
 > instance Functor Elab where
 >     fmap = ap . return

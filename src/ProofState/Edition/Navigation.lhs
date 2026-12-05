@@ -10,6 +10,7 @@
 > module ProofState.Edition.Navigation where
 
 > import Control.Applicative
+> import Control.Monad
 
 > import Data.Traversable
 

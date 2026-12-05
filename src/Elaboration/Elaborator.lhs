@@ -9,6 +9,7 @@
 > module Elaboration.Elaborator where
 
 > import Control.Applicative
+> import Control.Monad (when)
 > import Control.Monad.Identity
 > import Data.Traversable
 
