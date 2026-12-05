@@ -8,7 +8,7 @@
 > module Cochon.DevLoad (devLoad, devLoad') where
 
 > import Control.Monad.State
-> import Control.Monad.Error
+> import Control.Monad.Except
 > import Control.Applicative
 > import System.Exit
 > import System.IO

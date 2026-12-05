@@ -10,7 +10,7 @@
 > module NameSupply.NameSupplier where
 
 > import Control.Applicative
-> import Control.Monad.Error
+> import Control.Monad.Except
 > import Control.Monad.Reader
 
 > import NameSupply.NameSupply

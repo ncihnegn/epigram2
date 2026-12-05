@@ -46,6 +46,9 @@ and |DeletedNews| (the reference has gone completely).
 Handily, |News| is a monoid where the neutral element is |NoNews| and composing
 two |News| takes the less nice.
 
+> instance Semigroup News where
+>     (<>)     = min
+
 > instance Monoid News where
 >     mempty   = NoNews
 >     mappend  = min

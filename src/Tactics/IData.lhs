@@ -9,7 +9,7 @@
 
 > import Control.Applicative
 > import Control.Monad.Identity
-> import Control.Monad.Error
+> import Control.Monad.Except
 
 > import Data.Traversable
 

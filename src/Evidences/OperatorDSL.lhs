@@ -9,7 +9,7 @@
 > module Evidences.OperatorDSL where
 
 > import Control.Applicative
-> import Control.Monad.Error
+> import Control.Monad.Except
 
 > import Evidences.Tm
 > import {-# SOURCE #-} Evidences.Eval
@@ -67,8 +67,6 @@ DSEL, try this.
 > runOpTree _  (N e : xs)   = Left e
 
 
-Grot! Why does the |Monad (Either e)| instance demand |(Error e)|? I shut it up.
-
-> instance Error NEU where
->   strMsg = error
+Grot! Why did the |Monad (Either e)| instance demand |(Error e)|? It no longer
+does: modern |mtl| has no |Error| class, so the shim that shut GHC up is gone.
 

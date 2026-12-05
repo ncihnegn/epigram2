@@ -12,7 +12,7 @@
 > import Prelude hiding (foldl)
 
 > import Control.Applicative
-> import Control.Monad.Error
+> import Control.Monad.Except
 > import qualified Data.Monoid as M
 > import Data.Foldable
 > import Data.List hiding (foldl)
@@ -245,7 +245,7 @@ method.
 >   { opName  :: String
 >   , opArity :: Int
 >   , opTyTel :: TEL TY
->   , opSimp  :: Alternative m => [VAL] -> NameSupply -> m NEU
+>   , opSimp  :: forall m. Alternative m => [VAL] -> NameSupply -> m NEU
 >   , opRun   :: [VAL] -> Either NEU VAL
 >   }
 
@@ -616,8 +616,6 @@ further failures. The top of the stack is the head of the list.
 
 
 
-> instance Error (StackError t) where
->   strMsg s = [err s]
 
 
 To ease the writing of error terms, we have a bunch of combinators:

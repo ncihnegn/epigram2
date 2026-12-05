@@ -10,7 +10,7 @@
 
 > import Control.Applicative
 > import Control.Monad.State
-> import Control.Monad.Error
+> import Control.Monad.Except
 > import Data.Foldable
 > import Data.Traversable
 > import Data.List hiding (find)
