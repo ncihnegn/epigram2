@@ -94,6 +94,11 @@ fi
 ## RTS option(s)
 PIG_OPTS=""
 
+## Optional per-case time limit (seconds). A case that does not terminate is
+## otherwise indistinguishable from a build that takes forever: with PIG_TIMEOUT
+## set, the case is killed and reported as a mismatch, the run carries on.
+PIG_TIMEOUT=${PIG_TIMEOUT:-}
+
 
 ## Run the test cases
 for script in $scripts
@@ -112,7 +117,12 @@ do
     then
 	PIG_OPTS="+RTS -p -RTS"
     fi
-    ../src/Pig $PIG_OPTS --check "$script" &> ".tests/$script.log"    
+    if [ -n "$PIG_TIMEOUT" ]
+    then
+	timeout "$PIG_TIMEOUT" ../src/Pig $PIG_OPTS --check "$script" &> ".tests/$script.log"
+    else
+	../src/Pig $PIG_OPTS --check "$script" &> ".tests/$script.log"
+    fi
     if [ $advanced -eq 1 ]
     then
 	mv "./Pig.tix" "./.measures/hpc/${time}/${script}.tix"
