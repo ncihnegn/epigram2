@@ -24,15 +24,21 @@ A green is **ALIVE and FAITHFUL**:
   (93 modules) and leaves the binary at `src/Pig`. CI runs that script.
 - **ALIVE: instrument present.** `red-arm-proof` is a planted refusal; it needs
   one run URL on record before any first-green claim.
-- **FAITHFUL: red.** 94 harness cases: 67 byte-identical, 8 identical up to
-  whitespace (line breaking from the newer `pretty`), 2 non-terminating
-  (`List.pig`, `PropSimp.pig`), 2 without expected output (`BugSubstEq.pig`,
-  `Levitation.pig`), 15 disabled. `status=1`.
-- **One bug behind the red cells**: the elaborator forces `Applicative Bwd`'s
-  `pure` when a definition with a leading implicit argument is applied; that
-  `pure` is the coinductive backward stream and diverges when walked. Reproducer
-  and discussion in `README.md`. Fixing it is the path to the first green —
-  the whitespace cases are a `pretty` layout difference, not a semantics one.
+- **FAITHFUL: green up to layout, red only on missing expected output.** 94
+  harness cases: 69 byte-identical, 8 identical up to whitespace (line breaking
+  from the newer `pretty`; with `NORMALIZE_WS=1` all 77 cases that have an
+  expected log pass and 0 fail), 0 non-terminating, 2 without expected output
+  (`BugSubstEq.pig`, `Levitation.pig`), 15 disabled. `status=1` — the 2 missing
+  logs are `[UNDEFINED]`, which the harness counts as a failure by design.
+  Minting those logs from the port's own output would not be a check; they need
+  a source independent of this build.
+- **The bug behind the red cells is fixed (2026-12-05)**: `propSimplify`'s
+  enumeration case built its branch proofs with `trail hs :: Bwd INTM` where
+  `hs` was already a `Bwd INTM`; `Bwd`'s `pure` is the coinductive backward
+  stream, so the `trail` manufactured an infinite spine that the following
+  `foldr` could not finish. Dropping the `trail` turns `List.pig` and
+  `PropSimp.pig` green byte for byte. Account, reproducer and the profiling
+  method that found it are in `README.md`.
 - **Two knobs added to the harness for this, both off by default**: `PIG_TIMEOUT`
   (a case that does not terminate becomes a reported failure) and `NORMALIZE_WS`
   (collapse runs of whitespace before comparing, for the layout-only cases). A

@@ -39,8 +39,10 @@ accessible to a new generation of dependently typed programmers.
 
 ## Porting & CI state (2026-12-05)
 
-**The build is green on GHC 9.10.3 and the golden harness runs. The gate is not
-closed: the FAITHFUL control is red.**
+**The build is green on GHC 9.10.3 and the golden harness runs. The FAITHFUL
+control is green up to layout: every case with an expected log matches it,
+either byte for byte or once line breaks are normalised. What is still red is
+the two cases that have no expected log to match.**
 
 - `tools/build.sh` builds the `she` preprocessor and `Pig` out of one cabal
   package (93 modules) and leaves the binary at `src/Pig`, where `test/test.sh`
@@ -55,20 +57,28 @@ closed: the FAITHFUL control is red.**
 - Sources are on `base` 4.20 / `mtl` 2: `haskell98` is gone, so are the `Error`
   class, datatype contexts and `fail` in `Monad`; `Semigroup`/`Monoid` are split,
   `-XNondecreasingIndentation` is on for the 2010 layout.
-- Harness, as of this writing (94 cases): **67 match the 2010 output byte for
+- Harness, as of this writing (94 cases): **69 match the 2010 output byte for
   byte**, 8 differ *only* in where lines break (the `pretty` library's layout
-  rules changed; the tokens did not — `NORMALIZE_WS=1` collapses whitespace to
-  check that), 2 do not terminate (`List.pig`, `PropSimp.pig`), 2 have no
-  expected output (`BugSubstEq.pig`, `Levitation.pig`), 15 are disabled.
+  rules changed; the tokens did not — `NORMALIZE_WS=1` collapses whitespace and
+  then all 77 cases with an expected log pass, 0 fail), 0 do not terminate, 2
+  have no expected output (`BugSubstEq.pig`, `Levitation.pig`), 15 are disabled.
 - `PIG_TIMEOUT=seconds` bounds each case, so a case that loops is reported as a
   failure instead of wedging the suite.
 
-### The bug that keeps the gate red
+### The bug that was keeping the gate red (fixed 2026-12-05)
 
-Applying a definition whose leading argument is implicit makes elaboration
-force `Applicative Bwd`'s `pure`, which is the coinductive backward stream
-(`pure x = pure x :< x`) — productive, but infinite, so anything that walks it
-diverges. Minimal reproducer (hangs at `Let there be id2.`):
+`Applicative Bwd`'s `pure` is the coinductive backward stream
+(`pure x = pure x :< x`) — productive, but infinite, so it survives consumers
+that stop (`(:<)`, `<*>`) and diverges any consumer that folds it. One site
+asked for it by accident: `propSimplify`'s case for a proposition universally
+quantified over an enumeration built its list of branch proofs with
+`Prelude.foldr PAIR VOID (trail hs :: Bwd INTM)`. `hs` is already a
+`Bwd INTM`, and `trail = foldMap pure`, so on `Bwd` the `trail` was a no-op
+that only replaced a finite spine with an infinite one; the `foldr` over it
+never reached `VOID`. Dropping the `trail` — the term is the same as the
+`trail` would have been if `pure` were a singleton — fixes it. The minimal
+reproducer (it reaches this code through the equality proof hoped for when the
+leading implicit argument of `mkB` is applied) now loads:
 
 ```
 data Box (A : Set) := ('box : A -> Box A) ;
@@ -76,10 +86,19 @@ let mkB {A : Set}(a : A) : Box A ;  define mkB _ a := 'box a ;  root ;
 let id2 {A : Set}(a : A) : Box A ;  define id2 _ a := mkB a ;   root ;
 ```
 
-(Confirmed by making `pure` throw: the exception comes from `Kit/BwdFwd.lhs`
-during the elaboration of `id2`. The definition is the 2010 one.) The next step
-is to find which consumer demands the whole stream; `List.pig` and
-`PropSimp.pig` are the same bug at the corpus level.
+The consumer was located with a profiled build
+(`cabal build --enable-profiling --ghc-options=-fprof-late`, then `+RTS -xc`),
+which dumps the cost-centre stack at the failure: `pure` ← `traverse` ←
+`foldMap` ← `trail` ← `forkNSupply` ← `forkSimplify` ← `simplifyBlue` ←
+`propSimplify` ← `runPropSimplify` ← `simplifyProof` ← `runElabHope`. At the
+corpus level, `List.pig` and `PropSimp.pig` were the same bug and now reproduce
+their 2010 logs byte for byte.
+
+What is left before a first green is not the harness but the corpus: nothing is
+known to be non-terminating any more, the 8 remaining byte differences are the
+`pretty` library's line breaking, and `BugSubstEq.pig` and `Levitation.pig`
+still have no expected log — a comparison needs one, and minting it from the
+port's own output would bless whatever the port prints rather than check it.
 
 - **CI gate protocol**: `CI_GATE_SPEC.md` — a green must be ALIVE (a
   deliberately-red arm has fired) AND FAITHFUL (the golden harness passes);
