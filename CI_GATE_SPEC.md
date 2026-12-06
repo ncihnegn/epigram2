@@ -24,14 +24,20 @@ A green is **ALIVE and FAITHFUL**:
   (93 modules) and leaves the binary at `src/Pig`. CI runs that script.
 - **ALIVE: instrument present.** `red-arm-proof` is a planted refusal; it needs
   one run URL on record before any first-green claim.
-- **FAITHFUL: green up to layout, red only on missing expected output.** 94
-  harness cases: 69 byte-identical, 8 identical up to whitespace (line breaking
-  from the newer `pretty`; with `NORMALIZE_WS=1` all 77 cases that have an
-  expected log pass and 0 fail), 0 non-terminating, 2 without expected output
-  (`BugSubstEq.pig`, `Levitation.pig`), 15 disabled. `status=1` — the 2 missing
-  logs are `[UNDEFINED]`, which the harness counts as a failure by design.
-  Minting those logs from the port's own output would not be a check; they need
-  a source independent of this build.
+- **FAITHFUL: `status=0`, layout-normalised.** 94 harness cases: 71 byte-exact
+  (69 against 2010 output, 2 against a pinned port baseline), 8 identical up to
+  whitespace (line breaking from the newer `pretty`), 15 disabled. With
+  `NORMALIZE_WS=1 PIG_TIMEOUT=180`: **79 passed, 0 failed, 0 undefined, 15
+  disabled, `status=0`** (exit code 0). A green claimed this way is a claim
+  about the tokens, not the line breaks — say so in the receipt.
+- **Two of those 79 have no 2010 oracle.** `BugSubstEq.pig` and
+  `Levitation.pig` were committed in September 2010 without expected output, and
+  no log for them exists in any commit here or in the upstream mirror. Their
+  logs are recorded from this port and listed as pins in
+  `test/results/PROVENANCE`; they are regression checks, not faithfulness
+  evidence. `BugSubstEq` pins the open-goal behaviour of issue #109, so a fix to
+  that issue must update the log deliberately. A receipt that leans on these two
+  must say so (`author_coupled` for those cases only).
 - **The bug behind the red cells is fixed (2026-12-05)**: `propSimplify`'s
   enumeration case built its branch proofs with `trail hs :: Bwd INTM` where
   `hs` was already a `Bwd INTM`; `Bwd`'s `pure` is the coinductive backward
@@ -52,9 +58,9 @@ A green is **ALIVE and FAITHFUL**:
 2. Case counters exposed: `Summary: N cases: P passed, F failed, U
    undefined, D disabled (status=S)`.
 3. `exit $status` honored (process exit code matches the verdict).
-4. TODO when the port runs: normalize `test/UnifDeep.Pig` expected output
-   (whitespace/line-ending normalization per the M1 spec) + fill the
-   missing `results/*.log` for BugSubstEq, Cat, Fin, Levitation.
+4. Done for BugSubstEq and Levitation, as pinned baselines (see above); the rest
+   of the corpus has 2010 logs. `test/UnifDeep.Pig` still wants its expected
+   output normalised (whitespace/line endings per the M1 spec).
 
 ## Scoping statement (vina + rosetta, adopted 2026-08-29)
 

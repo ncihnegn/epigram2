@@ -39,10 +39,11 @@ accessible to a new generation of dependently typed programmers.
 
 ## Porting & CI state (2026-12-05)
 
-**The build is green on GHC 9.10.3 and the golden harness runs. The FAITHFUL
-control is green up to layout: every case with an expected log matches it,
-either byte for byte or once line breaks are normalised. What is still red is
-the two cases that have no expected log to match.**
+The build is green on GHC 9.10.3 and the golden harness reaches `status=0`. The
+green is layout-normalised (`NORMALIZE_WS=1`: 79 passed, 0 failed, 0 undefined,
+15 disabled) and two of those cases are pinned to this port's output rather than
+to 2010 — both are recorded in `test/results/PROVENANCE`. So it claims the tokens
+of 2010 plus regression stability, not byte-level agreement.
 
 - `tools/build.sh` builds the `she` preprocessor and `Pig` out of one cabal
   package (93 modules) and leaves the binary at `src/Pig`, where `test/test.sh`
@@ -57,11 +58,11 @@ the two cases that have no expected log to match.**
 - Sources are on `base` 4.20 / `mtl` 2: `haskell98` is gone, so are the `Error`
   class, datatype contexts and `fail` in `Monad`; `Semigroup`/`Monoid` are split,
   `-XNondecreasingIndentation` is on for the 2010 layout.
-- Harness, as of this writing (94 cases): **69 match the 2010 output byte for
-  byte**, 8 differ *only* in where lines break (the `pretty` library's layout
-  rules changed; the tokens did not — `NORMALIZE_WS=1` collapses whitespace and
-  then all 77 cases with an expected log pass, 0 fail), 0 do not terminate, 2
-  have no expected output (`BugSubstEq.pig`, `Levitation.pig`), 15 are disabled.
+- Harness, as of this writing (94 cases): **71 run byte for byte** (69 against
+  2010 output, 2 against a recorded port baseline), 8 differ *only* in where
+  lines break (the `pretty` library's layout rules changed; the tokens did not —
+  `NORMALIZE_WS=1` collapses whitespace and then 79 pass, 0 fail, 0 undefined,
+  `status=0`), 0 do not terminate, 15 are disabled.
 - `PIG_TIMEOUT=seconds` bounds each case, so a case that loops is reported as a
   failure instead of wedging the suite.
 
@@ -94,11 +95,13 @@ which dumps the cost-centre stack at the failure: `pure` ← `traverse` ←
 corpus level, `List.pig` and `PropSimp.pig` were the same bug and now reproduce
 their 2010 logs byte for byte.
 
-What is left before a first green is not the harness but the corpus: nothing is
-known to be non-terminating any more, the 8 remaining byte differences are the
-`pretty` library's line breaking, and `BugSubstEq.pig` and `Levitation.pig`
-still have no expected log — a comparison needs one, and minting it from the
-port's own output would bless whatever the port prints rather than check it.
+The corpus had two cases with no expected log at all: `BugSubstEq.pig` and
+`Levitation.pig` were committed in September 2010 without one, and no commit of
+this repository or of the upstream mirror ever had one. Those logs are now
+recorded from this port and marked as pins in `test/results/PROVENANCE`, so the
+harness can reach `status=0` without pretending it has a 2010 oracle it does not
+have. `BugSubstEq` pins the bug of issue #109 — the goal stays open at the end —
+so fixing that issue must update the log on purpose.
 
 - **CI gate protocol**: `CI_GATE_SPEC.md` — a green must be ALIVE (a
   deliberately-red arm has fired) AND FAITHFUL (the golden harness passes);

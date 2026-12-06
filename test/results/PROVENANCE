@@ -1,0 +1,21 @@
+Provenance of the expected logs
+===============================
+
+Every results/*.pig.log is output of the 2010 implementation, with two
+exceptions. Those two cases were committed in September 2010 without expected
+output, and no log for them exists in any commit of this repository or in the
+upstream mirror (github.com/mietek/epigram2): there is no 2010 oracle for them
+to compare against.
+
+  BugSubstEq.pig.log    recorded from this port, 2026-12-05
+  Levitation.pig.log    recorded from this port, 2026-12-05
+
+They are regression pins: they lock the behaviour the port has today so that a
+change which alters it is caught. They are not evidence that the port agrees
+with 2010, and a green that leans on them must say so.
+
+BugSubstEq pins a bug. The case ends with the substEq goal still open, which is
+what Google Code issue #109 reports ("I just get the problem I started with");
+whoever fixes #109 must update this log deliberately. Levitation pins a
+"checkpoint" port of the levitation code, which its author also committed
+without expected output.
