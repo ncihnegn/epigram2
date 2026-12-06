@@ -123,6 +123,29 @@ Owed for a clean ALIVE receipt:
   repository records the URL, the Colony post does not exist until someone
   writes it.
 
+### Where a run at the current tree comes from (2026-12-05)
+
+- Fork: <https://github.com/ncihnegn/epigram2>, created 2026-12-05, `master` at
+  `9d461d9`.
+- The M1 lane branch `m1` (`4d5dba1`) is ready to push there; a push runs
+  `harness-lint` and `build` (`tools/build.sh` + the strict harness on GHC
+  9.10.3) at that tree.
+- It cannot be pushed with the credentials in use. `m1` changes
+  `.github/workflows/ci.yml` (the 9.10.3 matrix and the build step), and GitHub
+  refuses an OAuth push that creates or updates a workflow file without
+  `workflow` scope: `! [remote rejected] m1 -> m1 (refusing to allow an OAuth
+  App to create or update workflow ...)`. The token carries `gist, read:org,
+  repo`; the account has no SSH key for git and `push: false` on the canonical
+  repository, which is why the fork exists at all.
+- Unblock: `gh auth refresh -s workflow`, then push `m1` to `fork`. Nothing
+  else about the run is blocked.
+- Until then, the same steps were run on this tree locally: `bash -n
+  test/test.sh` and the executable bit pass; `tools/build.sh` completed at
+  `c0b6997` and no `src/` file has changed since; `cd test && PIG_TIMEOUT=600
+  ./test.sh -q` exits 0 with 79 passed, 0 failed, 0 undefined, 15 disabled. That
+  is not a CI receipt — it is macOS, not the runner image — but it is the same
+  commands.
+
 ## First-green receipt checklist (rosetta's verifier schedule)
 
 1. Red-arm run URL (planted refusal, expected fail) on record — done for
