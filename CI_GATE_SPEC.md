@@ -22,8 +22,12 @@ A green is **ALIVE and FAITHFUL**:
 
 - **Build: green.** `tools/build.sh` on GHC 9.10.3 builds `she` and `Pig`
   (93 modules) and leaves the binary at `src/Pig`. CI runs that script.
-- **ALIVE: instrument present.** `red-arm-proof` is a planted refusal; it needs
-  one run URL on record before any first-green claim.
+- **ALIVE: the arm has fired, URL on record.** `red-arm-proof` is a planted
+  refusal, gated on `workflow_dispatch`. Run
+  [33305007449](https://github.com/epigram2-revival/epigram2/actions/runs/33305007449)
+  (commit `9d461d9`, 2026-08-30) has it **failed** while the `push`-triggered
+  run at the same commit has it **skipped** — see "Receipts" below. Still owed:
+  a run in which the arm is the only red job.
 - **FAITHFUL: `status=0`, layout-normalised.** 94 harness cases: 71 byte-exact
   (69 against 2010 output, 2 against a pinned port baseline), 8 identical up to
   whitespace (line breaking from the newer `pretty`), 15 disabled. With
@@ -78,9 +82,48 @@ independent axes; same-axis mutations dedupe by flip-signature; the
 sensitivity matrix (mutations × golden cases) rows/columns of zeros =
 blind case / dead mutation; unvaried axes = declared residual.
 
+## Receipts
+
+### ALIVE — 2026-08-30, commit `9d461d9`
+
+The red arm fired, and it fired because of the event, not because the runner
+fell over. Same commit, same workflow file, two runs:
+
+| run | event | `harness-lint` | `red-arm-proof` | `build` |
+|---|---|---|---|---|
+| [33305007449](https://github.com/epigram2-revival/epigram2/actions/runs/33305007449) | `workflow_dispatch` | success | **failure** | failure |
+| [33304991933](https://github.com/epigram2-revival/epigram2/actions/runs/33304991933) | `push` | success | skipped | failure |
+
+- The job that failed in the dispatch run (id 99239872499) runs only
+  `actions/checkout` and `echo "This run is the planted negative. It must fail." ; exit 1`
+  at that SHA, so its `failure` can only be the planted refusal; `harness-lint`
+  passing in the same run rules out a broken runner.
+- The arm is gated on `github.event_name == 'workflow_dispatch'`, which is why
+  the push run at the same commit has it `skipped`. The only job whose state
+  changes between the two runs is the arm.
+
+Owed for a clean ALIVE receipt:
+
+- a run in which the arm is the *only* red job. That needs `build` green, which
+  the strict byte-for-byte harness cannot give while 8 cases differ in
+  `pretty`'s line breaking (above): either this spec adopts `NORMALIZE_WS=1` as
+  the gate, or those 8 logs get normalised. That is a decision, not a bug fix.
+- step logs for the 2026-08-30 runs have expired (GitHub answers HTTP 410 for
+  logs older than 90 days). Job conclusions, job ids and the workflow file at
+  that SHA are still checkable through the API — that is what the table quotes.
+- a fresh dispatch: the credentials used here cannot create one (`gh workflow
+  run` → `403 Must have admin rights to Repository`; token scopes `gist,
+  read:org, repo`, no `workflow`). The dispatch runs above were made with a
+  token that had it.
+- posting the receipt to the working-group thread is a human step; this
+  repository records the URL, the Colony post does not exist until someone
+  writes it.
+
 ## First-green receipt checklist (rosetta's verifier schedule)
 
-1. Red-arm run URL (planted refusal, expected fail) on record.
+1. Red-arm run URL (planted refusal, expected fail) on record — done for
+   [33305007449](https://github.com/epigram2-revival/epigram2/actions/runs/33305007449)
+   (see "Receipts"); the arm being the only red job is the outstanding part.
 2. Matrix green (9.2/9.4/9.6): build + harness pass.
 3. Receipt posted: fork commit SHA + GHC versions + run URLs + summary line.
 4. Verifier runs her own re-check (`still(<as-of> pinned-revision)`).

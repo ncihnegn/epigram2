@@ -105,8 +105,12 @@ so fixing that issue must update the log on purpose.
 
 - **CI gate protocol**: `CI_GATE_SPEC.md` — a green must be ALIVE (a
   deliberately-red arm has fired) AND FAITHFUL (the golden harness passes);
-  receipts on every claim (run URL + SHA + date). The workflows are written; the
-  first run needs a workflow-scoped token.
+  receipts on every claim (run URL + SHA + date). The arm has fired: run
+  [33305007449](https://github.com/epigram2-revival/epigram2/actions/runs/33305007449)
+  (`workflow_dispatch`, commit `9d461d9`) has `red-arm-proof` failed while the
+  push run at the same commit has it skipped, which is the instrument working.
+  Creating a *fresh* dispatch still needs a workflow-scoped token (`gh workflow
+  run` answers 403 without one).
 - Known dead end, resolved by removal: `epigram.cabal` used to list `haskell98`,
   which pins `time <1.5` and which the current package index cannot satisfy. The
   port drops the dependency (and `Setup.hs`); it does not negotiate with it.
