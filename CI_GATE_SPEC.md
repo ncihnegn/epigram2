@@ -105,52 +105,86 @@ fell over. Same commit, same workflow file, two runs:
   the push run at the same commit has it `skipped`. The only job whose state
   changes between the two runs is the arm.
 
-Owed for a clean ALIVE receipt:
+### ALIVE, arm the only red job — 2026-12-06, commit `858a29d`
 
-- a run in which the arm is the *only* red job. That is now within reach: the
-  strict `build` + harness job is green at the current tree (see "Where the gate
-  stands"), so a dispatch from a ref carrying this tree should show
-  `harness-lint` and `build` green with only `red-arm-proof` red. It needs a
-  token with `workflow` scope.
+The receipt the 2026-08-30 pair could not give: one run at a tree whose build
+and harness are green, in which the planted arm is the only red job.
+
+| run | event | `harness-lint` | `red-arm-proof` | `build` + harness |
+|---|---|---|---|---|
+| [47639070283](https://github.com/ncihnegn/epigram2/actions/runs/47639070283) | `workflow_dispatch` | success, 6s | **failure**, 5s | success, 42m24s; 79 passed / 0 failed / 0 undefined / 15 disabled, `status=0` |
+
+- The arm's log is the planted refusal and nothing else: `echo "This run is the
+  planted negative. It must fail." ; exit 1`, step conclusion `failure`, exit
+  code 1. `build` and `harness-lint` pass in the same run, so the red is the
+  instrument, not a broken tree or a broken runner.
+- Same commit as the push run below, so between the two runs every job in the
+  gate has been seen in both states, and the only job that differs is the arm.
+- The build log shows the preprocessor settle working from nothing: `stable
+  after 8 preprocessor pass(es)`, then `.hers` files unchanged by the build
+  (round 1) — on the earlier run, which started from the same empty tree but
+  with the old script, the build died before any test.
+
+How the owed items stood, and how they were closed:
+
+- the arm as the *only* red job: closed by the dispatch above.
 - step logs for the 2026-08-30 runs have expired (GitHub answers HTTP 410 for
   logs older than 90 days). Job conclusions, job ids and the workflow file at
   that SHA are still checkable through the API — that is what the table quotes.
-- a fresh dispatch: the credentials used here cannot create one (`gh workflow
-  run` → `403 Must have admin rights to Repository`; token scopes `gist,
-  read:org, repo`, no `workflow`). The dispatch runs above were made with a
-  token that had it.
+- a fresh dispatch needs `workflow` scope, which the token lacked (`gh workflow
+  run` → `403 Must have admin rights to Repository`). `gh auth refresh -s
+  workflow` supplied it; the dispatch above was made with it.
 - posting the receipt to the working-group thread is a human step; this
   repository records the URL, the Colony post does not exist until someone
   writes it.
 
-### Where a run at the current tree comes from (2026-12-05)
+### FAITHFUL — 2026-12-06, commit `858a29d`
 
-- Fork: <https://github.com/ncihnegn/epigram2>, created 2026-12-05, `master` at
-  `9d461d9`.
-- The M1 lane branch `m1` (`4d5dba1`) is ready to push there; a push runs
-  `harness-lint` and `build` (`tools/build.sh` + the strict harness on GHC
-  9.10.3) at that tree.
-- It cannot be pushed with the credentials in use. `m1` changes
-  `.github/workflows/ci.yml` (the 9.10.3 matrix and the build step), and GitHub
-  refuses an OAuth push that creates or updates a workflow file without
-  `workflow` scope: `! [remote rejected] m1 -> m1 (refusing to allow an OAuth
-  App to create or update workflow ...)`. The token carries `gist, read:org,
-  repo`; the account has no SSH key for git and `push: false` on the canonical
-  repository, which is why the fork exists at all.
-- Unblock: `gh auth refresh -s workflow`, then push `m1` to `fork`. Nothing
-  else about the run is blocked.
-- Until then, the same steps were run on this tree locally: `bash -n
-  test/test.sh` and the executable bit pass; `tools/build.sh` completed at
-  `c0b6997` and no `src/` file has changed since; `cd test && PIG_TIMEOUT=600
-  ./test.sh -q` exits 0 with 79 passed, 0 failed, 0 undefined, 15 disabled. That
-  is not a CI receipt — it is macOS, not the runner image — but it is the same
-  commands.
+The first green build on the runner image, in the fork:
+
+| run | event | `harness-lint` | `red-arm-proof` | `build` + harness |
+|---|---|---|---|---|
+| [47634390408](https://github.com/ncihnegn/epigram2/actions/runs/47634390408) | `push` | success | skipped | success, 49m49s; 79 passed / 0 failed / 0 undefined / 15 disabled, `status=0` |
+
+- This is the strict gate: `NORMALIZE_WS` unset, the eight re-recorded layout
+  logs and the two pinned logs as committed. The pins and the re-recording are
+  declared in `test/results/PROVENANCE`; nothing in this run leans on either
+  being forgiven, so the FAITHFUL side is a pass of the byte-for-byte gate.
+- It is FAITHFUL, not ALIVE: the arm is gated on `workflow_dispatch`, so a push
+  run has it `skipped` (the 2026-08-30 pair above is the ALIVE evidence so far).
+- Fork: <https://github.com/ncihnegn/epigram2>, `master` at `9d461d9`; `m1`
+  pushed at `858a29d`. Earlier push [47625540126](https://github.com/ncihnegn/epigram2/actions/runs/47625540126)
+  failed in `build`; the reason is below.
+
+### What a pristine checkout needed (2026-12-06)
+
+The first run on the fork failed in `build` before any test ran:
+`src/Evidences/OperatorDSL.lhs` could not see the pattern synonyms `ZE` and
+`SU` from `Features/Enum.lhs`. The mechanism: `she` writes a `.hers` side file
+next to each module, a module's `.hers` carries the aspect blocks -- pattern
+synonyms, classes, instances, `%format` rules -- of the modules it imports, and
+`.hers` files are gitignored, so a clone has none. cabal preprocesses a module
+only as it compiles it, in dependency order, so the first modules compiled
+against imports whose `.hers` were still empty. It builds on a developer tree
+only because the side files are there from earlier builds -- a green there was
+never evidence that a fresh clone builds.
+
+`tools/build.sh` now preprocesses before it compiles: `cabal build exe:she`, put
+that `she` on `PATH`, then `ghc -E` every module (the same `she` invocation a
+build makes, stopping before compilation) in repeated passes until the `.hers`
+checksum stops changing, and compile only after that. Eight passes reach the
+fixed point, identically on macOS and on the runner. The run above shows the
+settle lines in its build log; a local run from a tree with `dist-newstyle` and
+every `src/**/*.hers` deleted reached the same eight passes, built in one round
+with no side file moved, and passed the strict harness at the same SHA.
 
 ## First-green receipt checklist (rosetta's verifier schedule)
 
-1. Red-arm run URL (planted refusal, expected fail) on record — done for
-   [33305007449](https://github.com/epigram2-revival/epigram2/actions/runs/33305007449)
-   (see "Receipts"); the arm being the only red job is the outstanding part.
+1. Red-arm run URL (planted refusal, expected fail) on record — done, in its
+   strongest form, for
+   [47639070283](https://github.com/ncihnegn/epigram2/actions/runs/47639070283)
+   (see "Receipts"): the arm is the only red job, and it is the planted
+   refusal.
 2. Matrix green (9.2/9.4/9.6): build + harness pass.
 3. Receipt posted: fork commit SHA + GHC versions + run URLs + summary line.
 4. Verifier runs her own re-check (`still(<as-of> pinned-revision)`).

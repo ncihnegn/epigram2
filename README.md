@@ -107,12 +107,21 @@ so fixing that issue must update the log on purpose.
 
 - **CI gate protocol**: `CI_GATE_SPEC.md` — a green must be ALIVE (a
   deliberately-red arm has fired) AND FAITHFUL (the golden harness passes);
-  receipts on every claim (run URL + SHA + date). The arm has fired: run
-  [33305007449](https://github.com/epigram2-revival/epigram2/actions/runs/33305007449)
-  (`workflow_dispatch`, commit `9d461d9`) has `red-arm-proof` failed while the
-  push run at the same commit has it skipped, which is the instrument working.
-  Creating a *fresh* dispatch still needs a workflow-scoped token (`gh workflow
-  run` answers 403 without one).
+  receipts on every claim (run URL + SHA + date). Both controls now have a run
+  at one commit, `858a29d` on the fork. Dispatch
+  [47639070283](https://github.com/ncihnegn/epigram2/actions/runs/47639070283)
+  has `red-arm-proof` failed as the *only* red job — its log is the planted
+  `exit 1` — while `build` (42m24s) and the strict harness (79 passed, 0 failed,
+  `status=0`) are green; push
+  [47634390408](https://github.com/ncihnegn/epigram2/actions/runs/47634390408)
+  at the same commit is green with the arm skipped. A dispatch needs a
+  workflow-scoped token; `gh auth refresh -s workflow` supplies one.
+- **Building from a clone**: the sources are `she` (tools/she), which writes
+  `.hers` side files that are gitignored and that carry each import's aspect
+  blocks. `tools/build.sh` therefore preprocesses every module (`ghc -E`) in
+  repeated passes until those files stop changing — eight passes — before it
+  compiles anything. Skipping that is what made the first CI run on the fork
+  fail at `Evidences/OperatorDSL.lhs`, where `ZE`/`SU` were not in scope.
 - Known dead end, resolved by removal: `epigram.cabal` used to list `haskell98`,
   which pins `time <1.5` and which the current package index cannot satisfy. The
   port drops the dependency (and `Setup.hs`); it does not negotiate with it.
