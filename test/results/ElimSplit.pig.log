@@ -8,8 +8,7 @@ Going to root...
 [ X := ? : Set ;
   Y := ? : X -> Set ;
   Z := ? : Set ;
-  f
-    [ lm := ? : (x : X)(y : Y x) -> Z ;
+  f [ lm := ? : (x : X)(y : Y x) -> Z ;
       \ xy : Sig X Y ->
       eif
         := [((P : Sig X Y -> Set)(p : (x : X)(y : Y x) -> P [x , y]) -> P xy) , split X Y xy] : Sig (ssv : Set ; ssv) ;

@@ -39,11 +39,13 @@ accessible to a new generation of dependently typed programmers.
 
 ## Porting & CI state (2026-12-05)
 
-The build is green on GHC 9.10.3 and the golden harness reaches `status=0`. The
-green is layout-normalised (`NORMALIZE_WS=1`: 79 passed, 0 failed, 0 undefined,
-15 disabled) and two of those cases are pinned to this port's output rather than
-to 2010 — both are recorded in `test/results/PROVENANCE`. So it claims the tokens
-of 2010 plus regression stability, not byte-level agreement.
+The build is green on GHC 9.10.3 and the golden harness is green under the
+strict, byte-for-byte comparison (`./test.sh`: 79 passed, 0 failed, 0 undefined,
+15 disabled, `status=0`). Of those 79, 69 match 2010 output as committed, 8 match
+it with line breaking re-recorded from this port (`pretty`'s layout rules
+changed; the 2010 originals are kept in `test/results/2010/`), and 2 are pinned
+to this port because no 2010 log ever existed. `test/results/PROVENANCE` lists
+them and says what each claim is worth.
 
 - `tools/build.sh` builds the `she` preprocessor and `Pig` out of one cabal
   package (93 modules) and leaves the binary at `src/Pig`, where `test/test.sh`
@@ -58,11 +60,11 @@ of 2010 plus regression stability, not byte-level agreement.
 - Sources are on `base` 4.20 / `mtl` 2: `haskell98` is gone, so are the `Error`
   class, datatype contexts and `fail` in `Monad`; `Semigroup`/`Monoid` are split,
   `-XNondecreasingIndentation` is on for the 2010 layout.
-- Harness, as of this writing (94 cases): **71 run byte for byte** (69 against
-  2010 output, 2 against a recorded port baseline), 8 differ *only* in where
-  lines break (the `pretty` library's layout rules changed; the tokens did not —
-  `NORMALIZE_WS=1` collapses whitespace and then 79 pass, 0 fail, 0 undefined,
-  `status=0`), 0 do not terminate, 15 are disabled.
+- Harness, as of this writing (94 cases, strict): **79 pass byte for byte**, 0
+  fail, 0 undefined, 15 disabled. 69 of the 79 compare against 2010 output as
+  committed; 8 against logs whose line breaking was re-recorded (2010 originals
+  in `test/results/2010/`, tokens verified equal with `NORMALIZE_WS=1`); 2
+  against pinned baselines. Nothing is known to be non-terminating.
 - `PIG_TIMEOUT=seconds` bounds each case, so a case that loops is reported as a
   failure instead of wedging the suite.
 

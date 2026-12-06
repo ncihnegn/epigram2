@@ -28,12 +28,15 @@ A green is **ALIVE and FAITHFUL**:
   (commit `9d461d9`, 2026-08-30) has it **failed** while the `push`-triggered
   run at the same commit has it **skipped** — see "Receipts" below. Still owed:
   a run in which the arm is the only red job.
-- **FAITHFUL: `status=0`, layout-normalised.** 94 harness cases: 71 byte-exact
-  (69 against 2010 output, 2 against a pinned port baseline), 8 identical up to
-  whitespace (line breaking from the newer `pretty`), 15 disabled. With
-  `NORMALIZE_WS=1 PIG_TIMEOUT=180`: **79 passed, 0 failed, 0 undefined, 15
-  disabled, `status=0`** (exit code 0). A green claimed this way is a claim
-  about the tokens, not the line breaks — say so in the receipt.
+- **FAITHFUL: green, byte for byte.** 94 harness cases, strict comparison
+  (`PIG_TIMEOUT=180 ./test.sh`): **79 passed, 0 failed, 0 undefined, 15
+  disabled, `status=0`** (exit code 0). Of the 79: 69 compare against 2010
+  output as those authors committed it; 8 compare against a log re-recorded from
+  this port because `pretty`'s line breaking changed (2010 originals kept in
+  `test/results/2010/`, same tokens — see `test/results/PROVENANCE`); 2 compare
+  against a pinned baseline. `NORMALIZE_WS=1` stays available as the
+  token-level cross-check, and a green claimed with it is still the weaker
+  claim.
 - **Two of those 79 have no 2010 oracle.** `BugSubstEq.pig` and
   `Levitation.pig` were committed in September 2010 without expected output, and
   no log for them exists in any commit here or in the upstream mirror. Their
@@ -104,10 +107,11 @@ fell over. Same commit, same workflow file, two runs:
 
 Owed for a clean ALIVE receipt:
 
-- a run in which the arm is the *only* red job. That needs `build` green, which
-  the strict byte-for-byte harness cannot give while 8 cases differ in
-  `pretty`'s line breaking (above): either this spec adopts `NORMALIZE_WS=1` as
-  the gate, or those 8 logs get normalised. That is a decision, not a bug fix.
+- a run in which the arm is the *only* red job. That is now within reach: the
+  strict `build` + harness job is green at the current tree (see "Where the gate
+  stands"), so a dispatch from a ref carrying this tree should show
+  `harness-lint` and `build` green with only `red-arm-proof` red. It needs a
+  token with `workflow` scope.
 - step logs for the 2026-08-30 runs have expired (GitHub answers HTTP 410 for
   logs older than 90 days). Job conclusions, job ids and the workflow file at
   that SHA are still checkable through the API — that is what the table quotes.

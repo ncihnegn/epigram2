@@ -28,8 +28,7 @@ Solved.
   A := (B Set -> B Set) : Set ;
   B := B^1 : Set -> Set ;
   C := B Set : Set ;
-  M
-    [ D := ? : Set ;
+  M [ D := ? : Set ;
       d := ? : D ;
       \ X : Set ->
     ] ;

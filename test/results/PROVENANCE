@@ -1,14 +1,34 @@
 Provenance of the expected logs
 ===============================
 
-Every results/*.pig.log is output of the 2010 implementation, with two
-exceptions. Those two cases were committed in September 2010 without expected
-output, and no log for them exists in any commit of this repository or in the
-upstream mirror (github.com/mietek/epigram2): there is no 2010 oracle for them
-to compare against.
+Every results/*.pig.log is output of the 2010 implementation, with the
+exceptions below.
+
+1. Two cases were committed in September 2010 without expected output, and no
+log for them exists in any commit of this repository or in the upstream mirror
+(github.com/mietek/epigram2): there is no 2010 oracle for them to compare
+against.
 
   BugSubstEq.pig.log    recorded from this port, 2026-12-05
   Levitation.pig.log    recorded from this port, 2026-12-05
+
+2. Eight cases were re-recorded from this port on 2026-12-05 because the
+`pretty` library's line breaking changed between 2010 and the version the port
+builds against (GHC 9.10.3 ships pretty-1.1.3.6, which is what recorded them):
+a binder head and its bracket block are now printed on one line
+(`f [ a := ...`) where 2010 put the block indented on the next line. Their 2010
+originals are kept in results/2010/, and the re-recorded logs carry exactly the
+2010 tokens.
+
+  Elab.pig.log  ElimSplit.pig.log  ElimSwitch.pig.log  Naming.pig.log
+  NamingSchemes.pig.log  Navigation.pig.log  Pretty2.pig.log  Solution.pig.log
+
+The claim for those eight is "same tokens, newer line breaking", and it is
+re-checkable with whitespace collapsed -- note that `diff -w` is not enough,
+since the difference is where the lines end:
+
+  diff <(tr -s '[:space:]' ' ' < results/2010/X.pig.log) \
+       <(tr -s '[:space:]' ' ' < results/X.pig.log)
 
 They are regression pins: they lock the behaviour the port has today so that a
 change which alters it is caught. They are not evidence that the port agrees

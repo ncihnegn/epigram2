@@ -5,11 +5,9 @@ Appended goal!
 Made lambda!
 Appended goal!
 Going to root...
-[ X
-    [ \ A : Set ->
+[ X [ \ A : Set ->
       f := ? : Set ;
-      f
-        [ \ a : A ->
+      f [ \ a : A ->
           g := ? : Set ;
         ] ? : A ;
     ] ;

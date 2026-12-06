@@ -6,30 +6,23 @@ Going out...
 Let there be f.
 Let there be g.
 Going to root...
-[ X
-    [ \ A : Set ->
-      f
-        [ f-type := Set : Set ;
-          f
-            [ \ c : < f : Set > ->
+[ X [ \ A : Set ->
+      f [ f-type := Set : Set ;
+          f [ \ c : < f : Set > ->
             ] f : Set ;
           impl := ? : < f : Set > ;
         ] f : f-type ;
-      f
-        [ f-type
+      f [ f-type
             [ tau := A : Set ;
               (a : A) ->
             ] A : Set ;
-          f
-            [ \ a : A ->
+          f [ \ a : A ->
               \ c : < f a : A > ->
             ] f a : A ;
           impl
             [ \ a : A ->
-              g
-                [ g-type := Set : Set ;
-                  g
-                    [ \ c : < g : Set > ->
+              g [ g-type := Set : Set ;
+                  g [ \ c : < g : Set > ->
                     ] g : Set ;
                   impl := ? : < g : Set > ;
                 ] g : g-type ;

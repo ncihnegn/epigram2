@@ -1,5 +1,4 @@
-[ f
-    [ a := ? : Set ;
+[ f [ a := ? : Set ;
       \ x : Set ->
       b := ? : Set ;
       \ y : Set ->
@@ -10,8 +9,7 @@
 Going in...
 := ? : Set
 Going out...
-[ f
-    [ a := ? : Set ;
+[ f [ a := ? : Set ;
       \ x : Set ->
       b := ? : Set ;
       \ y : Set ->
@@ -77,8 +75,7 @@ I'm sorry, Dave. I'm afraid I can't do that.
 Error: goIn: you can't go that way.
 f
 Going to root...
-[ f
-    [ a := ? : Set ;
+[ f [ a := ? : Set ;
       \ x : Set ->
       b := ? : Set ;
       \ y : Set ->
@@ -91,8 +88,7 @@ Going up...
 Going down...
 := ? : Set
 Going to root...
-[ f
-    [ a := ? : Set ;
+[ f [ a := ? : Set ;
       \ x : Set ->
       b := ? : Set ;
       \ y : Set ->

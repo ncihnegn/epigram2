@@ -6,8 +6,7 @@ Eliminated. Subgoals awaiting work...
 Going out...
 Going out...
 [ e := ['a 'b 'c] : EnumU ;
-  f
-    [ lm
+  f [ lm
         := ? : Sig ((y : Set) -> Set ; (y : Set) -> Set ; (y : Set) -> Set ;) ;
       \ x : Enum ['a 'b 'c] ->
       \ y : Set ->
